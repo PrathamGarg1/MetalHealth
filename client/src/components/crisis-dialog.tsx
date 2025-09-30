@@ -16,20 +16,20 @@ interface CrisisDialogProps {
 export default function CrisisDialog({ open, onOpenChange }: CrisisDialogProps) {
   const crisisResources = [
     {
-      name: "National Suicide Prevention Lifeline",
-      phone: "988",
-      description: "24/7 free and confidential support",
+      name: "AASRA - Suicide Prevention Helpline",
+      phone: "9820466726",
+      description: "24/7 free and confidential support in English and Hindi",
       icon: Phone,
     },
     {
-      name: "Crisis Text Line",
-      phone: "Text HOME to 741741",
-      description: "24/7 crisis support via text",
+      name: "Vandrevala Foundation Helpline",
+      phone: "1860-2662-345",
+      description: "24/7 mental health support and crisis intervention",
       icon: MessageSquare,
     },
     {
       name: "Emergency Services",
-      phone: "911",
+      phone: "112",
       description: "For immediate danger",
       icon: AlertTriangle,
     },
