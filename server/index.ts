@@ -1,6 +1,8 @@
 import express, { type Request, Response, NextFunction } from "express";
 import { registerRoutes } from "./routes";
 import { setupVite, serveStatic, log } from "./vite";
+import { dbStorage } from "./db-storage";
+import { testConnection } from "./db";
 
 const app = express();
 app.use(express.json());
@@ -56,16 +58,30 @@ app.use((req, res, next) => {
     serveStatic(app);
   }
 
+  // Test database connection before starting the server
+  const dbConnected = await testConnection();
+  if (!dbConnected) {
+    log('Failed to connect to the database. Please check your DATABASE_URL in .env');
+    process.exit(1);
+  }
+
+  // Set the storage implementation
+  app.set('storage', dbStorage);
+
   // ALWAYS serve the app on the port specified in the environment variable PORT
-  // Other ports are firewalled. Default to 5000 if not specified.
-  // this serves both the API and the client.
-  // It is the only port that is not firewalled.
-  const port = parseInt(process.env.PORT || '5000', 10);
-  server.listen({
-    port,
-    host: "0.0.0.0",
-    reusePort: true,
-  }, () => {
-    log(`serving on port ${port}`);
+  // Default to 3000 if not specified.
+  const port = process.env.PORT ? parseInt(process.env.PORT, 10) : 3000;
+  const host = '127.0.0.1'; // Local development
+  
+  server.listen(port, host, () => {
+    log(`Server is running on http://${host}:${port}`);
+    log('Database connection successful');
+  }).on('error', (err: NodeJS.ErrnoException) => {
+    if (err.code === 'EADDRINUSE') {
+      log(`Port ${port} is already in use. Please use a different port by setting the PORT environment variable.`);
+    } else {
+      log(`Failed to start server: ${err.message}`);
+    }
+    process.exit(1);
   });
 })();

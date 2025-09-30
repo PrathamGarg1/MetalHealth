@@ -3,6 +3,30 @@ import { pgTable, text, varchar, integer, timestamp, boolean, jsonb } from "driz
 import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod";
 
+// Define the storage interface
+export interface IStorage {
+  getUser(id: string): Promise<User | undefined>;
+  getUserByUsername(username: string): Promise<User | undefined>;
+  createUser(user: InsertUser): Promise<User>;
+  
+  createAssessment(assessment: InsertAssessment): Promise<Assessment>;
+  getAssessmentsByUser(userId: string): Promise<Assessment[]>;
+  getAssessment(id: string): Promise<Assessment | undefined>;
+  
+  createMoodEntry(entry: InsertMoodEntry): Promise<MoodEntry>;
+  getMoodEntriesByUser(userId: string): Promise<MoodEntry[]>;
+  getMoodEntriesByUserAndDateRange(userId: string, startDate: Date, endDate: Date): Promise<MoodEntry[]>;
+  
+  getResources(): Promise<Resource[]>;
+  getResourcesByType(type: string): Promise<Resource[]>;
+  createResource(resource: InsertResource): Promise<Resource>;
+  
+  createChatSession(session: InsertChatSession): Promise<ChatSession>;
+  getChatSession(id: string): Promise<ChatSession | undefined>;
+  updateChatSession(id: string, messages: any[]): Promise<ChatSession | undefined>;
+  getChatSessionsByUser(userId: string): Promise<ChatSession[]>;
+}
+
 export const users = pgTable("users", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
   username: text("username").notNull().unique(),
