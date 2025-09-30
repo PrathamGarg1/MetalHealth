@@ -11,7 +11,7 @@ import {
   analyzeAssessmentResponses,
   generateMoodInsights,
   type ChatMessage 
-} from "./openai";
+} from "./gemini";
 
 export async function registerRoutes(app: Express): Promise<Server> {
   
